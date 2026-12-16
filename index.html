@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18222a">
+<title>Montpellier in 3D · Port Marianne, Écusson, Antigone &amp; Saint-Roch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+ <canvas id="city" aria-label="Interactive 3D model of Montpellier" tabindex="0"></canvas>
+ <img id="still" hidden alt="">
+ <canvas id="routeMap" hidden aria-hidden="true"></canvas>
+ <div id="names"></div><div id="pin" hidden></div>
+ <div class="shade"></div>
+ <header>
+  <button id="home" aria-label="Montpellier home" title="Return to the Hôtel de Région">
+   <svg width="41" height="41" viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <g id="rays"></g><circle r="10.5"/><path d="M-9 4 Q-6 -1 -3 3 T3 2 T9 4 M-9 -1 L-4 -6 L0 -2 L4 -6 L9 -1"/>
+   </svg>
+   Montpellier<small>3D</small>
+  </button>
+  <div id="finder" class="glass">
+   <button id="searchBtn" aria-label="Search streets and addresses" title="Search (/)"><i data-lucide="search"></i></button>
+   <input id="search" placeholder="Search a place or address" aria-label="Search a place or address" autocomplete="off" spellcheck="false"><kbd>/</kbd>
+   <button id="closeSearch" aria-label="Close search"><i data-lucide="x"></i></button>
+   <div id="results" hidden></div>
+  </div>
+  <nav>
+   <button id="light" class="glass" title="Lighting" aria-label="Lighting"><i data-lucide="sun"></i><span>Daylight</span><i data-lucide="chevron-down"></i></button>
+   <button class="round glass" id="help" aria-label="Help and sources" title="Help and sources (H)"><i data-lucide="circle-help"></i></button>
+   <button class="round glass" id="full" aria-label="Fullscreen" title="Fullscreen (F)"><i data-lucide="maximize"></i></button>
+  </nav>
+  <div id="lights" class="popover" hidden></div>
+ </header>
+ <section class="glass" id="transit" hidden aria-label="Tramway">
+   <div><strong>Tramway</strong><button id="closeTram" aria-label="Close tram map"><i data-lucide="x"></i></button></div>
+   <div id="lines"></div>
+   <select id="stations" aria-label="Choose a station"></select>
+ </section>
+ <aside>
+   <button id="north" title="Face north (N) · Drag to orbit and tilt" class="glass round" aria-label="Compass"><svg width="50" height="50" viewBox="-25 -25 50 50"><text x="0" y="-13" text-anchor="middle" fill="white" stroke="none" font-size="9" font-weight="bold">N</text><path d="M0 -10 L6 4 L0 1 L-6 4Z" fill="#ffaf71"/><path d="M0 14 L6 4 L0 1 L-6 4Z" fill="white"/></svg></button>
+   <div class="stack glass"><button title="Zoom in (+)" id="plus" aria-label="Zoom in"><i data-lucide="plus"></i></button><button title="Zoom out (−)" id="minus" aria-label="Zoom out"><i data-lucide="minus"></i></button></div>
+   <div class="stack glass"><button id="tram" title="Tram lines and stations (T)" aria-label="Tram lines and stations" aria-pressed="false"><i data-lucide="tram-front"></i></button><button title="Street names (L)" id="labels" aria-label="Street names"><i data-lucide="map-pin"></i></button><button title="Switch overhead view (M)" id="flat">2D</button></div>
+   <button id="reset" title="Reset camera (R)" class="glass round" aria-label="Reset camera"><i data-lucide="rotate-ccw"></i></button>
+ </aside>
+ <footer>
+   <section id="caption">
+    <div class="overline"><span id="district"></span><b></b><span id="count"></span></div>
+    <h1></h1>
+   </section>
+   <div id="actions">
+    <button class="gold" id="play" aria-pressed="false"><i data-lucide="play"></i>Play tour</button>
+    <button class="glass" id="browse" title="All views (G)" aria-label="All views"><i data-lucide="layout-grid"></i><span>All views</span></button>
+   </div>
+   <div id="strip">
+    <button id="prev" class="glass round" title="Previous view" aria-label="Previous view"><i data-lucide="chevron-left"></i></button>
+    <div id="rail" role="group"></div>
+    <button id="next" class="glass round" title="Next view" aria-label="Next view"><i data-lucide="chevron-right"></i></button>
+   </div>
+   <div id="credits">© Montpellier Méditerranée Métropole · IGN · BAN · © OpenStreetMap contributors</div>
+   <div id="scale"></div>
+ </footer>
+ <button id="reveal" class="glass round" hidden title="Show controls"><i data-lucide="eye"></i></button>
+ <dialog id="gallery">
+  <div class="head"><h2>All views</h2><button class="close round" aria-label="Close"><i data-lucide="x"></i></button></div>
+  <div id="filters"></div><div id="grid"></div>
+ </dialog>
+ <dialog id="guide">
+  <div class="head"><h2>Explore Montpellier</h2><button class="close round" aria-label="Close"><i data-lucide="x"></i></button></div>
+  <dl>
+   <dt>Move</dt><dd>Drag with the left mouse button or one finger. Use the arrow keys to pan. Press Escape to release a drag.</dd>
+   <dt>Orbit and tilt</dt><dd>Right-drag, Shift-drag or drag the compass. On touch screens, twist or slide two fingers vertically.</dd>
+   <dt>Zoom</dt><dd>Scroll, pinch or press + and −. Double-click a building to focus on it.</dd>
+   <dt>Tour</dt><dd>Play tour follows 45 highlights. Use Space to play or pause and Page Up or Page Down to change stops. Choose Tour in the gallery to browse the route. All views includes the close-ups. Home returns to the start.</dd>
+   <dt>Views</dt><dd>Press G for the gallery, R to reset, N for north and M for an overhead view. Press L for street names.</dd>
+   <dt>Tramway</dt><dd>Press T to display the network. Select a line and a station to fly there. Vehicles are illustrative.</dd>
+   <dt>Search</dt><dd>Press / and enter a landmark, street or address. Searches work without accents.</dd>
+   <dt>Display</dt><dd>Press V to hide the controls. Escape restores them and pauses the tour.</dd>
+  </dl>
+  <button class="gold" id="hide"><i data-lucide="eye-off"></i>Hide controls</button>
+  <h3>About this reconstruction</h3>
+  <p id="stats"></p>
+  <p>Building shapes come from the 2020 survey. Façades, monuments, planting, people and vehicles include reconstructed details. Address pins use published locations.</p>
+  <p>© Montpellier Méditerranée Métropole <a href="https://data.montpellier3m.fr/dataset/batiments-3d-de-la-ville-et-metropole-de-montpellier" target="_blank" rel="noopener">Bâtiments 3D</a>, trees, districts and bins. The derived geographic database is available under <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>. Shelters © JCDecaux. Stop checks © TaM.</p>
+  <p>© Zairon, Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_07.jpg" target="_blank" rel="noopener">Comédie 7</a> · <a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_09.jpg" target="_blank" rel="noopener">Comédie 9</a> · <a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_10.jpg" target="_blank" rel="noopener">Comédie 10</a> · <a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_13.jpg" target="_blank" rel="noopener">Comédie 13</a> · <a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_19.jpg" target="_blank" rel="noopener">Comédie 19</a> · <a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_20.jpg" target="_blank" rel="noopener">Comédie 20</a> · <a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_Op%C3%A9ra_3.jpg" target="_blank" rel="noopener">Opéra 3</a> · <a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_Op%C3%A9ra_4.jpg" target="_blank" rel="noopener">Opéra 4</a>. Cropped, rectified and projected onto 3D surfaces. Adapted textures and corresponding renders under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+  <p>Squares, steps, retaining walls, shops and fountains © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL 1.0).</p>
+  <p>© IGN BD ORTHO®, BD TOPO®, LiDAR HD, Base Adresse Nationale, DGFiP Cadastre and Montpellier Méditerranée Métropole <a href="https://data.montpellier3m.fr/dataset/reseau-de-tramway-de-montpellier-mediterranee-metropole" target="_blank" rel="noopener">tram lines</a> and <a href="https://data.montpellier3m.fr/dataset/arrets-de-tramway-de-montpellier-mediterranee-metropole" target="_blank" rel="noopener">stations</a> (<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank" rel="noopener">Licence Ouverte</a>). December 2026 extracts.</p>
+ <details class="credits"><summary>Wikimedia Commons · Additional photograph credits</summary><p><a href="https://commons.wikimedia.org/wiki/File:Halles_Castellane_-_Montpellier_(FR34)_-_2021-07-12_-_1.jpg" target="_blank" rel="noopener">Halles, angle vitré</a> © Chabe01 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier_-_Halles_Castellane.jpg" target="_blank" rel="noopener">Halles, brise-soleil</a> © Christophe.Finot · <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a><br><a href="https://commons.wikimedia.org/wiki/File:Place_Marche_Aux_Fleurs_Montpellier.JPG" target="_blank" rel="noopener">Bassin du Marché aux Fleurs</a> © Stéphane Batigne · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Place_Jean_Jaur%C3%A8s_(14593397017).jpg" target="_blank" rel="noopener">Terrasses de Jean-Jaurès</a> © Peter from Salisbury, UK · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Rue_de_la_Loge.jpg" target="_blank" rel="noopener">Rue de la Loge</a> © Thomon · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier_-_Palais_de_Justice_2.jpg" target="_blank" rel="noopener">Cour du palais de justice</a> © Christophe.Finot · <a href="https://creativecommons.org/licenses/by-sa/2.5/" target="_blank" rel="noopener">CC BY-SA 2.5</a><br><a href="https://commons.wikimedia.org/wiki/File:Facult%C3%A9_de_m%C3%A9decine_de_Montpellier_-_2012-08-26_-_01.jpg" target="_blank" rel="noopener">Façade de la faculté</a> © PierreSelim · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Facult%C3%A9_de_m%C3%A9decine_de_Montpellier_(52276183823).jpg" target="_blank" rel="noopener">Portail et statues</a> © Jorge Franganillo · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Ancienne_Pharmacie_Gely_-_Montpellier_(FR34)_-_2021-07-12_-_1.jpg" target="_blank" rel="noopener">Pharmacie Gély</a> © Chabe01 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier%2Cpalais_de_Justice03.jpg" target="_blank" rel="noopener">Fronton et chapiteaux</a> © Finoskov · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:(MONTPELLIER%2CFR84)_(14752821568).jpg" target="_blank" rel="noopener">Préfecture avant les travaux</a> © jean-louis Zimmermann from Orange, FRANCE · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier_Place_de_la_Com%C3%A9die_21.jpg" target="_blank" rel="noopener">Le Gaumont historique</a> © Zairon · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Arc_triomphe_de_Montpellier.jpg" target="_blank" rel="noopener">Porte du Peyrou, côté promenade</a> © Biache Benoit · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier_Porte_du_Peyrou_Face_Est_3.jpg" target="_blank" rel="noopener">Porte du Peyrou, côté ville</a> © Zairon · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:PeyrouVuDeLArc.jpg" target="_blank" rel="noopener">La place Giral depuis la porte</a> © Bruno Barral · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier_Promenade_du_Peyrou_4.jpg" target="_blank" rel="noopener">Louis XIV et le château d’eau</a> © Zairon · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier_Promenade_du_Peyrou_Arbres_1.jpg" target="_blank" rel="noopener">Les allées sous les platanes</a> © Zairon · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Promenade_du_Peyrou%2C_ch%C3%A2teau_d'eau_monumental.jpg" target="_blank" rel="noopener">La terrasse du château d’eau</a> © GeorgesdiMaio · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier_(34)_Promenade_du_Peyrou_Escalier_047.jpg" target="_blank" rel="noopener">Détail du garde-corps en pierre</a> © GFreihalter · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Montpellier_Promenade_du_Peyrou_Grille.jpg" target="_blank" rel="noopener">Ferronnerie du Peyrou</a> © Zairon · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p><p>Les photographies de repérage sont réduites pour l’affichage. Les textures de la porte du Peyrou, des halles Castellane, du portail de la faculté, du fronton du palais, de la pharmacie, du Gaumont et de la préfecture sont recadrées, rectifiées et projetées. Les adaptations sont sous CC BY-SA 4.0.</p></details>
+</dialog>
+ <div id="loading"><div><div class="overline">PORT MARIANNE &nbsp; / &nbsp; ÉCUSSON &nbsp; / &nbsp; ANTIGONE</div><h2>Montpellier</h2><div id="progress"><div></div></div><span id="status">Preparing the city…</span></div></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

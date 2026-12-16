@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montpellier · Les places de l’Écusson</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#12232b;color:#f4f0e8;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1160px,92%);margin:auto;padding:4vw 0 64px}
+header,nav,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small{font-size:12px;text-transform:uppercase;font-weight:600;letter-spacing:.15em;color:#d8bc8b}
+h1,h2{font-family:Georgia,serif;line-height:1.1;font-weight:400;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(36px,5vw,72px);margin:20px 0 12px}
+h2{font-size:clamp(28px,3vw,40px)}
+p{color:#bbc9cb;max-width:86ch;margin:.75em 0}
+a{color:#ffdfaa;text-underline-offset:.22em;text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline}
+nav a,input{color:#f8f2e8;border:1px solid #536670;border-radius:7px;background:#20353e;padding:9px 15px;font:inherit}
+nav a:first-child{color:#172b32;background:#ffdfaa}
+input{width:min(100%,310px)}
+input::placeholder{color:#c8d2d1}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px auto 44px}
+.cards a{display:block;background:#20353e;border-radius:10px;overflow:hidden}
+img{display:block;width:100%;height:auto}
+strong{display:block;padding:12px 14px;font-weight:550}
+table{border-collapse:collapse;width:100%;margin:22px 0;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:11px 9px;border-bottom:1px solid #34474e;font-weight:400}
+thead th{color:#bfcecd;font-size:14px}
+td:nth-child(3),th:nth-child(3){text-align:right}
+td:last-child{font-size:14px}
+td:last-child a{color:#f7b694}
+.wrap{overflow-x:auto}
+footer{color:#b5c5c9;font-size:13px}
+@media(max-width:700px){
+  .cards{grid-template-columns:1fr 1fr;gap:9px;margin-bottom:28px}
+  .cards a:first-child{grid-column:span 2}
+  strong{padding:8px;font-size:14px}
+  td,th{font-size:14px;padding:9px 5px}
+  td:last-child a{font-size:12px;overflow-wrap:anywhere}
+  input{width:100%}
+}
+</style>
+<main>
+<header><small>Montpellier en 3D · Version 16</small><nav><a href="Montpellier-comparaison.html">Avant / après</a><a href="Montpellier-places.csv" download>Relevé CSV</a></nav></header>
+<h1>Les places de l’Écusson</h1>
+<p>De l’Opéra à la faculté de médecine, explorer les places, les plans et les parvis du centre historique.</p>
+<div class="cards">__CARDS__</div>
+<div class="bar"><h2>37 lieux à parcourir</h2><input type="search" placeholder="Rechercher une place ou un repère" aria-label="Rechercher une place ou un repère"></div>
+<p>Chaque nom ouvre la maquette. Le décompte indique les bâtiments retouchés parmi ceux contrôlés à proximité. Un bâtiment peut border plusieurs places. Les signalements renvoient aux volumes à examiner dans la scène.</p>
+<div class="wrap"><table>
+<thead><tr><th scope="col">Lieu</th><th scope="col">Sol</th><th scope="col">Bâti retouché</th><th scope="col">Signalement</th></tr></thead>
+<tbody>__PLACES__</tbody></table></div>
+<p id="none" hidden>Aucun lieu ne correspond à cette recherche.</p>
+<footer><a href="Montpellier-controles.html">Consulter le contrôle des bâtiments ↗</a> · Montpellier Méditerranée Métropole · IGN · © <a href="https://www.openstreetmap.org/copyright">contributeurs d’OpenStreetMap</a></footer>
+</main>
+<script>
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’' -]+/g,' ')
+const rows=[...document.querySelectorAll('tbody tr')]
+document.querySelector('input').addEventListener('input',event=>{
+  const q=fold(event.target.value.trim()).replace(/^place (des? |du |de la )?/,'')
+  rows.forEach(row=>row.hidden=!fold(row.textContent).includes(q))
+  document.querySelector('#none').hidden=rows.some(row=>!row.hidden)
+})
+</script>
+</html>

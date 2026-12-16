@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Du musée Fabre au Gaumont · Avant et après</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#ffe3ae;--ink:#12232b}
+body{margin:0 auto;background:var(--ink);color:#f4f3ea;max-width:1520px;padding:24px 4%;font:16px/1.5 system-ui}
+header,nav,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:16px;flex-wrap:wrap}
+small{font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:var(--accent);font-weight:650}
+h1{font:normal clamp(26px,3vw,44px)/1.28 Georgia;margin:3px 0}
+button,select,a{color:inherit;font:inherit;border-radius:9px;padding:10px 15px;border:1px solid #536670;background:#20353e;text-decoration:none;cursor:pointer}
+button{font-size:21px;padding:5px 14px}select{max-width:370px}
+button:hover,select:hover,a:hover{border-color:var(--accent)}
+a{display:block;font-weight:650;font-size:15px;background:var(--accent);color:var(--ink)}
+main{width:min(100%,112vh);margin:auto}
+figure{position:relative;margin:0;aspect-ratio:1.6;overflow:hidden;border-radius:15px;isolation:isolate;--at:50%;background:#334a56}
+figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#before{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+input{appearance:none;margin:0;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:0}
+figure:focus-within{outline:3px solid var(--accent);outline-offset:4px}
+b{position:absolute;top:0;height:100%;width:2px;background:white;left:var(--at);box-shadow:0 0 8px #0005}
+b:after{content:"↔";display:grid;place-items:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:40px;width:40px;background:white;border-radius:50%;color:var(--ink);font-size:23px;box-shadow:0 1px 15px #0003}
+label{position:absolute;top:15px;font-weight:600;padding:5px 13px;border-radius:30px;background:#101f29db;font-size:13px}
+.left{left:16px}.right{right:16px;color:var(--accent)}
+p{margin:10px 0;color:#e0e7e6;line-height:1.55}footer{color:#99b0b9;font-size:13px}
+nav{margin:18px 0 8px;flex-wrap:wrap}
+.controls{gap:7px}#index{min-width:57px;text-align:center;font-size:13px}
+@media(max-width:790px){body{padding:14px}header{display:block}header select{width:100%;margin-top:10px;max-width:none}label{font-size:11px;top:7px;padding:4px 7px}.left{left:8px}.right{right:8px}footer{align-items:flex-start;flex-wrap:wrap}nav{gap:10px}button{padding:5px 10px}a{font-size:14px;padding:9px}main{width:100%}}
+p.credits{font-size:12px;color:#b1c0c4;margin-top:20px}
+.credits a,#file{padding:0;background:transparent;font:inherit;color:var(--accent);display:inline;border:none;text-decoration:underline;text-underline-offset:3px}
+#compare{font-weight:500;font-size:14px;color:var(--accent);background:#20353e;border:1px solid #80949c}
+#foliage{font-size:14px;padding:10px 12px}
+#foliage[aria-pressed=true]{background:#384d40;color:#ffe3ae;border-color:#b4bb97}
+[hidden]{display:none!important}
+</style>
+<header><div><small>Montpellier en 3D · Boulevard Sarrail · Versions 23 et 24</small><h1 id="name"></h1></div>
+<select id="spots" aria-label="Point de vue"></select></header>
+<main>
+<figure><img id="after" alt="Version révisée"><img id="before" alt="Version précédente">
+<label class="left" for="split">Avant</label><label class="right" for="split">Après</label><b aria-hidden="true"></b>
+<input type="range" min="0" max="100" value="50" id="split" aria-label="Part de l’ancienne version visible"></figure>
+<nav><div class="controls"><button id="prev" aria-label="Vue précédente">←</button><span id="index"></span><button id="next" aria-label="Vue suivante">→</button></div><button id="foliage" aria-pressed="true">Afficher le feuillage</button><a id="compare" target="_blank" rel="noopener" hidden>Source ↗</a><a id="go" target="_blank" rel="noopener">Ouvrir cette vue en 3D ↗</a></nav>
+<p id="note" aria-live="polite"></p>
+<footer><span id="guide">Le feuillage est masqué sur les deux vues. Les troncs restent à leur emplacement.</span><span>© Montpellier Méditerranée Métropole · IGN · TaM · <a href="https://www.openstreetmap.org/copyright">© contributeurs d’OpenStreetMap</a></span></footer>
+<p class="credits">Les photos et documents de référence s’ouvrent en ligne. Les deux rendus restent disponibles hors ligne. Les clichés sont de dates différentes. Panoramas de Montpellier Méditerranée Métropole, 2023. Détails du centre Rabelais adaptés d’une photo de Chabe01, Wikimedia Commons, CC BY-SA 4.0. Les commerces et les garde-corps sont reconstitués.</p>
+</main>
+<script>
+const views=__PAIRS__, $=id=>document.getElementById(id)
+let current=0, moved=false, bare=true
+for(const [i,q] of views.entries())$('spots').add(new Option(String(i+1).padStart(2,'0')+'  ·  '+q.name,i))
+function select(i){
+ current=(i+views.length)%views.length
+ const q=views[current]
+ if(!moved){
+   $('split').value='50'
+   document.querySelector('figure').style.setProperty('--at',$('split').value+'%')
+ }
+ $('compare').hidden=!q.reference
+ $('compare').href=q.reference||''
+ $('name').textContent=q.name
+ $('note').textContent=q.note
+ $('spots').selectedIndex=current
+ $('index').textContent=(current+1)+' / '+views.length
+ $('before').src=bare?q.bareOld:q.old
+ $('after').src=bare?q.bareNew:q.new
+ $('go').href='Montpellier.html#'+q.id
+ history.replaceState(null,'','#'+q.id)
+}
+$('split').oninput=()=>{
+ moved=true
+ document.querySelector('figure').style.setProperty('--at',$('split').value+'%')
+}
+$('foliage').onclick=()=>{
+ bare=!bare
+ $('foliage').setAttribute('aria-pressed',String(bare))
+ $('foliage').textContent=bare?'Afficher le feuillage':'Masquer le feuillage'
+ $('guide').textContent=bare?'Le feuillage est masqué sur les deux vues. Les troncs restent à leur emplacement.':'Fais glisser le curseur pour comparer les deux rendus au même angle.'
+ select(current)
+}
+$('prev').onclick=()=>select(current-1)
+$('next').onclick=()=>select(current+1)
+$('spots').onchange=e=>select(e.target.selectedIndex)
+select(Math.max(0,views.findIndex(q=>q.id===location.hash.slice(1))))
+</script>
+</html>

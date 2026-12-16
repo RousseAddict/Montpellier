@@ -1,0 +1,104 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montpellier · Contrôle des bâtiments</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#12202a;color:#edf1ed;font:15px/1.5 system-ui;max-width:1250px;padding:36px 5% 120px}h1{font:clamp(31px,5vw,58px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:9px 0 24px}a,b,.kicker{color:#ffda93}a{text-underline-offset:4px}.kicker{text-transform:uppercase;letter-spacing:.2em;font-size:12px}p{color:#c9d4d8;max-width:84ch}details{color:#d2dbdf;margin:20px 0}summary{cursor:pointer}nav{display:flex;gap:8px;flex-wrap:wrap;background:#12202af7;position:sticky;top:0;padding:10px 0;z-index:2;align-items:center}input,select,button{font:inherit;color:white;background:#233847;border:1px solid #7e9aaa77;padding:9px 12px;border-radius:10px}input{min-width:120px;width:20%}button{cursor:pointer}button:disabled{opacity:.4}#pages{font-size:13px;margin-left:auto}article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;border-top:1px solid #49617188;padding:21px 0}article h2{margin:0 0 7px;font-size:19px;font-weight:500}small{display:block;color:#acbdc6;margin-top:5px}.plate{background-size:400% 1000%;aspect-ratio:480/132;border-radius:9px}.stats{font-size:14px}.flag{color:#fbc887}.top{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap}a:focus-visible{outline:2px solid #fff}footer{font-size:13px;color:#aabfc9} @media(max-width:760px){body{padding-top:23px}article{grid-template-columns:1fr;gap:10px}nav{font-size:13px}input{flex:1}#pages{margin-left:0}}
+
+body{max-width:1530px;padding-left:4%;padding-right:4%}
+article{grid-template-columns:minmax(0,2.05fr) minmax(340px,1fr)}
+figure{margin:0;min-width:0}
+.pictures{display:grid;grid-template-columns:2fr 3fr;overflow:hidden;border-radius:9px;background:#152431}
+.plate{border-radius:0}
+.comparison{aspect-ratio:320/132;background-size:400% 1000%}
+figcaption{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;line-height:1.2;color:#aabfc9;font-size:clamp(11px,1vw,13px);padding-top:7px}
+.legend{display:flex;gap:8px 25px;flex-wrap:wrap;font-size:14px;color:#d1dce3;margin-bottom:10px}
+.legend span:before{content:'';display:inline-block;margin-right:7px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+article h2{font-family:Georgia,serif;font-size:22px}
+article h2 a{text-decoration-thickness:1px}
+@media(max-width:980px){article{grid-template-columns:1fr}body{max-width:830px}}
+@media(max-width:550px){.pictures{grid-template-columns:2fr 3fr}select{max-width:58%}figcaption{font-size:10px}.legend{display:grid;gap:4px}.stats{font-size:13px}article h2{font-size:19px}nav input{min-width:100px}}
+figure[tabindex]{cursor:zoom-in}figure[tabindex]:focus-visible{outline:2px solid #ffda93}dialog{background:#13232f;color:#edf1ed;border:1px solid #5e7281;padding:22px;width:min(96%,1420px);max-height:95dvh;border-radius:14px}dialog::backdrop{background:#07121bec}dialog .top{align-items:center;margin-bottom:14px}dialog h2{margin:0;font:normal 24px Georgia}dialog .legend{margin:18px 0 0}dialog button{padding:6px 10px}dialog figcaption{font-size:14px}
+@media(max-width:750px){dialog{padding:12px}dialog .pictures{display:flex;flex-direction:column;gap:9px}dialog .plate,dialog .comparison{width:100%}dialog figcaption{display:block;font-size:12px}dialog .top{gap:8px}dialog h2{font-size:17px}}
+</style></head><body>
+<div class="top"><span class="kicker">Montpellier · Décembre 2026</span><a href="Montpellier-controles.csv">Télécharger le CSV</a></div>
+<h1>Contrôle des bâtiments</h1>
+<p id="intro"></p>
+<details><summary>Comprendre les quatre contrôles</summary>
+<p>Le filtre Écusson et abords couvre le centre historique jusqu’au Peyrou et à Laissac. Les adresses sont des points de repère. La recherche utilise l’adresse de la Base Adresse Nationale la plus proche du centre du bâtiment, à 35 m au maximum. Une même adresse peut donc servir de repère pour plusieurs constructions.</p>
+<p>1. La part de l’emprise au sol couverte par le cadastre et par la BD TOPO est mesurée sur une grille de 50 cm. Les sources découpent parfois un même édifice différemment.</p>
+<p>2. Pour chaque toit du relevé, on compare la surface triangulée et le modèle numérique de surface LiDAR HD. L’écart médian est signé. Une valeur positive indique une surface LiDAR plus haute. Les petites structures sans échantillon intérieur sont signalées. Les détails décoratifs ajoutés ensuite ne participent pas à cette mesure.</p>
+<p>3. Chaque planche montre le dessus du bâtiment, puis deux vues obliques. On contrôle les triangles, la hauteur, la présence de pixels, le cadrage et la surface projetée. Les rendus isolent la géométrie principale, sans le terrain ni une partie des décors ajoutés. Un toit sur piliers, une cour ou un surplomb peuvent produire un écart légitime. Les chiffres ne mesurent pas la ressemblance des ornements et fenêtres.</p>
+<p>4. La maquette terminée est relue en prenant le triangle le plus haut à chaque point de la grille LiDAR de 50 cm. Les comparaisons sont faites pour chaque bâtiment séparément. La médiane retient les points à au moins un mètre du bord dans les quatre directions de la grille, ou tous les points disponibles pour les très petits objets. Le 90ᵉ centile (P90) indique la valeur sous laquelle se situent environ 90 % des écarts absolus. Une faible médiane peut masquer de grandes différences locales.</p>
+<p>La photographie IGN et la carte des écarts reprennent le cadrage du dessus, nord en haut. Sur la photo, la zone hors du contour projeté du bâtiment est assombrie. Les toits hauts peuvent être décalés par la perspective photographique. La carte inclut les bords, où le sol voisin, une branche ou un balcon peuvent apparaître. La mesure compare des jeux de données de dates différentes. Le LiDAR a également servi à la modélisation de certaines parties.</p>
+<p>Un signalement apparaît si les deux couvertures sont inférieures à 60 %, si l’un des deux écarts médians dépasse 1,5 m en valeur absolue, si les points sont uniquement en bordure ou si la projection aérienne est inférieure à 66 % ou supérieure à 158 % de l’emprise. Le CSV contient aussi les candidats exclus et leur motif.</p>
+</details>
+<div class="legend" aria-label="Écart du LiDAR par rapport à la maquette"><span style="--c:#d5e2da">Écart de 1,5 m ou moins</span><span style="--c:#f59243">LiDAR plus haut de plus de 1,5 m</span><span style="--c:#49a2e9">LiDAR plus bas de plus de 1,5 m</span></div>
+<nav><input id="q" type="search" placeholder="Nom, adresse ou identifiant" aria-label="Chercher un nom, une adresse voisine ou un identifiant" ><select id="filter" aria-label="Filtrer"><option value="">Tous les bâtiments</option><option value="centre">Écusson et abords</option><option value="centre-flags">Écusson et abords · à vérifier</option><option value="flags">À vérifier</option><option value="changed">Hauteurs ajustées</option><option>Altitude</option><option value="final">Altitude du modèle final</option><option value="edge">Contour du modèle seul</option><option>Emprise</option><option>Contour seul</option><option>Débord ou retrait</option></select><span id="pages"></span><button id="prev" aria-label="Précédent">←</button><button id="next" aria-label="Suivant">→</button></nav>
+<main></main><small>Textures adaptées des photographies de Zairon, Finoskov, Jorge Franganillo, Jean-Louis Zimmermann et Chabe01 sur Wikimedia Commons, sous <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Sources et transformations dans l’aide de la <a href="Montpellier.html#rotonde">maquette</a>.</small><dialog aria-labelledby="title"><div class="top"><h2 id="title"></h2><form method="dialog"><button>Fermer</button></form></div><div id="large"></div></dialog><footer>© Montpellier Méditerranée Métropole · IGN · DGFiP. Données géographiques dérivées sous <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Les liens ouvrent la maquette placée dans le même dossier.</footer>
+<script>
+const records=__RECORDS__,stats=__STATS__,sheets=__SHEETS__,comparisons=__COMPARISONS__
+const names={B102810:'Hôtel de Région',B140298:'Rotonde du CIC',B140293:'Café Riche',B140277:'Angle de la rue de la Loge',
+B102808:'Lez · Rive est, aile sud',B102809:'Lez · Passerelle',B102815:'Lez · Rive est, aile nord',B102813:'Lez · Cour sud',
+B106896:'Guinguette du Lez',B106899:'Guinguette du Lez',B106902:'Guinguette du Lez',B106901:'Guinguette du Lez',B107105:'Pont Juvénal',
+B140472:'Verrière du tramway · Corum','batiment.20487492':'Hôtel de ville · ombrières du patio',B115682:'City Roch · Higher Roch',B115559:'Îlot ouest de la gare',B115558:'Parking Saint-Roch',B140081:'Paris-Montpellier · Le Capoulié',B106740:'Lycée Joffre',B106803:'Loge du lycée Joffre',B106725:'Cour circulaire de Joffre',B106734:'Lycée Joffre · aile sud',B106735:'Lycée Joffre · aile nord',B107474:'Temple de la rue Maguelone',B107472:'Belaroïa',B107476:'Gare Saint-Roch',B107453:'Pont de Sète',B106856:'Le Polygone',B106835:'Les Échelles de la Ville',B137043:'Halles Castellane', B137060:'Ancienne pharmacie Gély', B139063:'Palais de justice', B139043:'Faculté de médecine', B142758:'Préfecture', B107473:'Halles Laissac', B145534:'Kiosque Bosc', B106865:'Le Triangle', B140306:'Gaumont Comédie',B106858:'Place du Nombre d’Or',B102558:'L’Arbre Blanc',B100663:'Hôtel de Ville',B140050:'Opéra Comédie',B137169:'Porte du Peyrou',B145523:'Château d’eau du Peyrou',B145683:'Angle Foch et Vialleton',B140475:'Le Corum',B139045:'Cathédrale Saint-Pierre',B145689:'Carré Sainte-Anne',B137061:'Église Saint-Roch'}
+const key=id=>names[id]?Object.keys(names).indexOf(id):1000
+records.sort((a,b)=>key(a.id)-key(b.id)||b.area-a.area)
+const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString('fr-FR'),fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+$('intro').textContent=fmt(stats.rendered)+' bâtiments · '+fmt(stats.views)+' rendus de contrôle · '+fmt(stats.rendered-stats.consistent)+' bâtiments signalés. Les quatre contrôles sont automatisés. Cliquez sur les images pour les agrandir ou sur un identifiant pour ouvrir la maquette.'
+let page=0
+if(location.hash==='#ecusson')$('filter').value='centre'
+if(location.hash==='#ecusson-alertes')$('filter').value='centre-flags'
+function render(){
+ const f=$('filter').value,q=fold($('q').value.trim()),rows=records.filter(r=>fold(r.id+' '+(names[r.id]||'')+' '+r.nearby).includes(q)&&(!f||(f==='centre'?r.district:f==='centre-flags'?r.district&&r.flags.length:f==='flags'?r.flags.length:f==='changed'?r.adjust:f==='final'?Math.abs(r.finalMedian)>1.5:f==='edge'?r.finalEdge:r.flags.includes(f))))
+ const block=rows.slice(page*12,page*12+12)
+ $('pages').textContent=rows.length?(page*12+1)+'–'+(page*12+block.length)+' / '+fmt(rows.length):'Aucun résultat'
+ $('prev').disabled=page===0
+ $('next').disabled=(page+1)*12>=rows.length
+ const main=document.querySelector('main')
+ main.replaceChildren()
+ for(let r of block){
+  const el=document.createElement('article'),p=document.createElement('div')
+  p.className='plate';p.style.backgroundImage='url('+sheets[Math.floor(r.i/40)]+')'
+  p.style.backgroundPosition=(r.i%4*100/3)+'% '+(Math.floor(r.i%40/4)*100/9)+'%'
+  p.setAttribute('role','img');p.setAttribute('aria-label','Toit et deux vues obliques de '+r.id)
+  const figure=document.createElement('figure'),row=document.createElement('div'),ref=document.createElement('div'),caption=document.createElement('figcaption')
+  row.className='pictures'
+  ref.className='comparison'
+  ref.style.backgroundImage='url('+comparisons[Math.floor(r.i/40)]+')'
+  ref.style.backgroundPosition=p.style.backgroundPosition
+  ref.setAttribute('role','img');ref.setAttribute('aria-label','Photo aérienne et écarts LiDAR de '+r.id)
+  row.append(ref,p)
+  caption.innerHTML='<span>Photo IGN</span><span>Écarts</span><span>Dessus</span><span>Sud-ouest</span><span>Nord-est</span>'
+  figure.append(row,caption)
+  const d=document.createElement('div')
+  d.innerHTML='<h2><a target="_blank" rel="noopener" href="Montpellier.html#find='+r.id+'">'+(names[r.id]?names[r.id]+' · ':'')+r.id+'</a></h2><div class="stats">'+fmt(r.area)+' m² · Cadastre '+r.cadastre+' % · BD TOPO '+r.ign+' %<br>'+fmt(r.samples)+' points du relevé · Médiane '+(r.residual>0?'+':'')+fmt(r.residual)+' m'+(r.adjust?' · Correction '+fmt(r.adjust)+' m':'')+'<br>Maillage final · '+fmt(r.finalCount)+' points'+(r.finalEdge?' en bordure':'')+'<br>Médiane '+(r.finalMedian>0?'+':'')+fmt(r.finalMedian)+' m · P90 absolu '+fmt(r.finalQ90)+' m</div><small class="'+(r.flags.length?'flag':'')+'">'+(r.flags.join(' · ')||'Aucun seuil de signalement franchi')+'</small>'
+  if(r.nearby){
+    const near=document.createElement('div')
+    near.textContent='Près du '+r.nearby
+    near.className='stats'
+    d.querySelector('h2').after(near)
+  }
+  figure.tabIndex=0
+  figure.setAttribute('role','button')
+  figure.setAttribute('aria-label','Agrandir les cinq vues de '+r.id)
+  figure.onclick=()=>{
+    $('title').textContent=d.querySelector('h2').textContent
+    const large=document.createElement('figure')
+    large.append(row.cloneNode(true),caption.cloneNode(true))
+    if(matchMedia('(max-width:750px)').matches)large.querySelector('figcaption').textContent='Photo IGN et écarts LiDAR en haut. Dessus et vues obliques en bas.'
+    $('large').replaceChildren(large,document.querySelector('.legend').cloneNode(true))
+    document.querySelector('dialog').showModal()
+  }
+  figure.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();figure.click()}}
+  if(r.id==='batiment.20487492'){
+    const note=document.createElement('p')
+    note.textContent='Second patio de la mairie. Une structure ajourée au-dessus de l’eau remplace le volume plein de la BD TOPO. Les mesures LiDAR varient fortement dans cette ouverture. La hauteur des panneaux est extrapolée depuis les rangées voisines.'
+    d.append(note)
+  }
+  el.append(figure,d);main.append(el)
+ }
+}
+for(let n of ['q','filter'])$(n).oninput=()=>{page=0;render()}
+$('next').onclick=()=>{page++;render();document.querySelector('nav').scrollIntoView()}
+$('prev').onclick=()=>{page--;render();document.querySelector('nav').scrollIntoView()}
+render()
+</script></body></html>

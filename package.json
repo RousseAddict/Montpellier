@@ -1,0 +1,30 @@
+{
+  "name": "montpellier-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js --quick && npm run preview",
+    "preview": "python3 -m http.server 5173 --bind 127.0.0.1 --directory dist",
+    "download": "node scripts/download.mjs",
+    "verify:sources": "node scripts/download.mjs --verify",
+    "data": "node scripts/city.mjs && node scripts/transit.mjs && node scripts/prepare.mjs && node scripts/garden-plan.mjs && node scripts/garden-canopy.mjs && node scripts/occlusion.mjs && node scripts/ground.mjs && node scripts/photometry.mjs && node scripts/details.mjs",
+    "model": "node scripts/footprints.mjs && node scripts/roofs.mjs && node scripts/model.mjs",
+    "audit": "node scripts/plates.mjs && node scripts/inspect.mjs && node scripts/report.mjs && node scripts/inspect-squares.mjs",
+    "gallery": "npm run build && node scripts/gallery.mjs && node scripts/export.mjs && node scripts/square-guide.mjs && npm run build",
+    "test": "npm run build && node tests/data.js",
+    "test:browser": "node tests/run.js",
+    "package": "npm test && cd dist && zip -q -r ../Montpellier-site.zip ."
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "lucide": "0.525.0",
+    "three": "0.181.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4",
+    "playwright": "1.56.1",
+    "sharp": "0.34.5"
+  }
+}

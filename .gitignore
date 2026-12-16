@@ -1,0 +1,22 @@
+# Dépendances et données de travail
+node_modules/
+/.cache/
+
+# Site et exports générés à la racine
+/dist/
+/Montpellier*.html
+/Montpellier*.csv
+/Montpellier*.jpg
+/Montpellier*.zip
+
+# Captures et rapports Playwright
+/.playwright-mcp/
+/playwright-report/
+/test-results/
+
+# Configuration locale et journaux
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
