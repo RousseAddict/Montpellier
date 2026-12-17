@@ -11,6 +11,24 @@ export const civic = `
    sky=mix(front,sky,smoothstep(farEdge-.037,farEdge+.023,r.y));
    float shade=step(.79,salt)*step(1.-.47*salt,q.y);
    c=mix(c,sky,.46)+vec3(.094,.081,.073)*shade+.071*salt;
+   // Two opposing glass fronts across the narrow parking court. Project
+   // the hotel windows and the bank's tower into the facing panes.
+   if(k==52.&&world.x>457.&&world.x<520.&&world.z>29.&&world.z<67.&&world.y<49.&&abs(n.y)<.08){
+     mat2 axis=mat2(.980,-.198,.198,.980);
+     vec2 local=axis*(world.xz-vec2(477.2,60.));
+     vec2 ray=axis*r.xz;
+     if(abs(ray.x)>.2&&abs(n.x)>.7){
+       float t=((ray.x>0.?19.8:-2.1)-local.x)/ray.x;
+       vec2 hit=vec2(local.y,world.y)+t*vec2(ray.y,r.y);
+       if(t>1.&&t<61.&&hit.y>24.&&hit.y<(ray.x>0.?51.7:77.9)&&hit.x< -1.&&hit.x> -26.){
+         vec2 grid=abs(fract(hit*vec2(ray.x>0.?.292:.553,.332))-.5);
+         float window=1.-smoothstep(.224,.29,max(grid.x,grid.y));
+         vec3 reflection=mix(vec3(.537,.51,.472),vec3(.139,.192,.227),window);
+         c=mix(c,reflection,.44);
+       }
+     }
+     c+=vec3(.055,.069,.081)*pow(1.-abs(dot(view,n)),2.);
+   }
    if(k==62.){
       c=mix(c,vec3(.158,.213,.373),.46);
       float edge=pow(abs(coord.x/6.-1.),3.);
@@ -76,6 +94,26 @@ export const civic = `
    }else c=vec3(.35,.438,.492)+.062*r;
    c*=1.-.27*smoothstep(.486,.498,max(abs(f.x-.5),abs(f.y-.5)));
    lightAdd+=.078*vec3(.81,.921,.982);
+ }
+ else if(k==87.&&coord.y< -61.5){
+   // Two interlocking grids on place Vauban, diagonal chequers in
+   // front of the council building. Phase is continuous across the kerbs.
+   vec2 q=world.xz-vec2(466.,-192.);
+   if(coord.x<.5){
+     q=mat2(.992,.124,-.124,.992)*q;
+     vec2 panel=abs(fract(q/8.4)-.5)*8.4;
+     float line=min(abs(panel.x-.69),abs(panel.y-.69));
+     float crossBand=min(panel.x,panel.y);
+     float aa=min(.18,fwidth(q.x)+fwidth(q.y))*.5;
+     c*=.72+.28*smoothstep(.105-aa,.155+aa,min(line,crossBand*.71));
+   }else{
+     q=mat2(.834,.552,-.552,.834)*q;
+     c*=mix(.81,1.,mod(floor(q.x)+floor(q.y),2.));
+   }
+   vec2 st=q*(coord.x<.5?1.667:2.);
+   vec2 e=abs(fract(st)-.5);
+   c+=.073*(hash(floor(st))-.5)+.056*(hash(floor(q*23.))-.5);
+   c*=1.-.21*smoothstep(.455,.5,max(e.x,e.y))*(1.-smoothstep(.2,.8,fwidth(st.x)));
  }
  else if(k==86.){
    c+=.068*(hash(floor(world.xz*12.))-.5)+.057*(hash(floor(world.xz*2.1))-.5);

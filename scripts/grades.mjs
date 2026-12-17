@@ -1,3 +1,6 @@
+import { antigoneLevel } from './antigone-levels.mjs'
+import { vaubanLevel } from './vauban-levels.mjs'
+import { ballonLevel } from './ballon-levels.mjs'
 import { mistralLevel } from './mistral-levels.mjs'
 import { corumGrade, viaductGrade } from './corum-levels.mjs'
 import { trackLevel } from './boulevard-levels.mjs'
@@ -82,5 +85,6 @@ export function walkingLevel(x, z, h) {
   if (z > 0 && x > -300 && x < 480) h = saintRochLevel(x, z, magueloneLevel(x, z, h))
   if (x > 41 && x < 310 && z > -667 && z < -294) h = corumGrade(x, z, h)
   if (x > 253 && x < 425 && z > -815 && z < -549) h = viaductGrade(x, z, h)
-  return mistralLevel(x, z, joffreLevel(x, z, townLevel(x, z, h)))
+  h = ballonLevel(x, z, mistralLevel(x, z, joffreLevel(x, z, townLevel(x, z, h))))
+  return vaubanLevel(x, z, antigoneLevel(x, z, h))
 }

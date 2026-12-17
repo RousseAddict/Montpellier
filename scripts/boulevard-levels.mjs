@@ -1,5 +1,11 @@
 import fs from 'node:fs'
-const { routes } = JSON.parse(fs.readFileSync('.cache/transit.json'))
+import { gunzipSync } from 'node:zlib'
+
+// During regeneration the new routes precede places.bin. A fresh checkout
+// already carries those same routes in the published city archive.
+const { routes } = fs.existsSync('.cache/transit.json')
+  ? JSON.parse(fs.readFileSync('.cache/transit.json'))
+  : JSON.parse(gunzipSync(fs.readFileSync('assets/places.bin'))).transit
 const clip = (t) => Math.min(1, Math.max(0, t))
 // Surveyed street levels along République, Jeu-de-Paume, Ledru-Rollin
 // and Vialleton. The same cross section serves both tracks on the grade.

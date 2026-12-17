@@ -1,4 +1,5 @@
 import { top } from './elevation.mjs'
+import { bofillFront, isBofill } from './bofill.mjs'
 // A WallSurface can describe an entire arc. Triangulation in a single plane
 // then spans the courtyard. Unfold the two matching edges along their length.
 import { quad, tri, post, frame, lathe, hyp, pi, g, tier } from './mesh.mjs'
@@ -127,7 +128,8 @@ function surface(path, num) {
     nombre = num === 858
   const n = Math.max(1, Math.round(total / (euro ? 4.94 : nombre ? 3.31 : num === -1 ? 2.05 : 3.47)))
   const count = Math.max(1, Math.min(10, Math.round(h / 3.26)))
-  const mat = total < 1.38 || h < 4 ? 0 : euro ? 38 : num ? 37 : 21
+  const refined = isBofill(num) && total >= 1.8 && h >= 8
+  const mat = refined ? 25 : total < 1.38 || h < 4 ? 0 : euro ? 38 : num ? 37 : 21
   const stone = 0xe3d5bb,
     trim = 0xf2e7cf,
     dark = 0xb5a488
@@ -182,6 +184,10 @@ function surface(path, num) {
           [u, k] = profile[i]
         quad(pos(p, y, -0.02), pos(p, y, v), pos(p, k, u), pos(p, k, -0.02), stone)
       }
+  }
+  if (refined) {
+    counts.columns += bofillFront({ num, total, base, cap, at, band, interior })
+    return
   }
   // Many of the projecting eaves already belong to the survey. Measure
   // only the remaining projection, independently for each curved run.

@@ -220,6 +220,7 @@ export function polygone() {
   roof()
   forecourt()
 }
+export { topCornice, arcade }
 function topCornice(f, w, y, v) {
   for (let [offset, rise, thick, depth] of [
     [0, 0, 0.15, 0.42],
@@ -244,6 +245,22 @@ function arcade(f, n, w, v, y, h) {
     }
     f.box(center - w / (2 * n), y, v + 0.101, 0.34, h * 0.71, 0.29, stone)
     f.box(center - w / (2 * n), y + h * 0.652, v + 0.127, 0.71, 0.22, 0.41, cream)
+    // Radial glazing bars meet the springing line of the fanlight.
+    const spring = y + h * 0.673
+    f.box(center, spring, v + 0.095, r * 2, 0.104, 0.102, silver)
+    for (let k = 1; k < 6; k++) {
+      const a = (pi * k) / 6
+      beam(
+        f.point(center, spring, v + 0.095),
+        f.point(center + r * cos(a), spring + h * 0.28 * sin(a), v + 0.095),
+        0.037,
+        silver,
+        4,
+      )
+    }
+    for (let s of [-1, 1]) f.box(center + s * r * 0.52, y + 0.07, v + 0.092, 0.063, h * 0.665, 0.089, silver)
+    f.box(center, y + 0.054, v + 0.186, r * 2.16, 0.166, 0.342, cream)
+    f.box(center, y + h * 0.938, v + 0.118, 0.277, 0.36, 0.268, cream)
   }
 }
 function stair(f, sign, v, y) {
@@ -442,10 +459,5 @@ export function echelles() {
     if (Math.abs(j) < 2) continue
     const [x, z] = f.p(j * 3.25, 26.1)
     post(x, ground - 0.12, z, 0.39, 0.59, 0xd3c5a9, 14, 0.31)
-  }
-  for (let s of [-1, 1]) {
-    const side = frame(...f.p(s * 36.65, 18.3), s === 1 ? pi + 0.084 : 0.084)
-    for (let i = 0; i < 3; i++) arcade(side, 10, 36.48, 0.22, 20.85 + i * 7.19, 7.12)
-    for (let y of [27.56, 34.77, 41.89]) topCornice(side, 36.48, y, 0.21)
   }
 }

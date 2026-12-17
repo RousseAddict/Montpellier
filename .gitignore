@@ -9,6 +9,14 @@ node_modules/
 /Montpellier*.jpg
 /Montpellier*.zip
 
+# Sources des rapports et comparatifs du site, indépendantes du cache local
+!/Montpellier-controles.csv
+!/Montpellier-controles.html
+!/Montpellier-places.csv
+!/Montpellier-Places.html
+!/Montpellier-comparaison*.html
+!/Montpellier-*-Avant-Apres.jpg
+
 # Captures et rapports Playwright
 /.playwright-mcp/
 /playwright-report/

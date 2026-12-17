@@ -61,6 +61,34 @@ function placement(r, t, w) {
   const y = elevation(x, z)
   return { f: frame(x, z, angle), angle, x, z, y }
 }
+// Interpolate the coping and the tactile strip together. Outside the
+// shelter the ends of each quay slope down to the crossing.
+function antigoneQuay(f, sign) {
+  const at = (u, v, offset = 0) => {
+    const h = elevation(...f.p(Math.max(-21.45, Math.min(21.45, u))))
+    const ground = g(...f.p(u, sign * v))
+    const ramp = Math.max(0, Math.abs(u) - 21.45) / 4.77
+    const y = (h + 0.34) * (1 - ramp) + (ground + 0.038) * ramp
+    return f.point(u, y + offset, sign * v)
+  }
+  for (let i = -22; i < 22; i++) {
+    const station = (j) => 1.0725 * j + Math.sign(j) * Math.max(0, Math.abs(j) - 20) * 1.3125
+    const a = station(i),
+      b = station(i + 1)
+    const strip = (v, w, c, h = 0) => quad(at(a, v, h), at(b, v, h), at(b, w, h), at(a, w, h), c)
+    strip(1.585, 4.735, stone)
+    strip(1.593, 1.8, cream, 0.022)
+    strip(1.875, 2.224, 0xe6dcc5, 0.018)
+    strip(4.55, 4.735, 0x8c8980, 0.022)
+    for (const v of [1.585, 4.735]) quad(at(a, v), at(b, v), at(b, v, -0.9), at(a, v, -0.9), 0x938c80)
+    tier(2)
+    for (let j = 0; j < 6; j++) {
+      const u = a + ((b - a) * (j + 0.5)) / 6
+      f.box(u, at(u, 2)[1] + 0.018, sign * 2.05, 0.035, 0.017, 0.297, 0xc0b8a3)
+    }
+    tier(0)
+  }
+}
 function vehicle(r, t, n) {
   if (n === 4 || n === 5 || n === 2) return articulated(r, t, placement, n)
   const c = colors[n]
@@ -257,12 +285,14 @@ export function network(covered, person) {
       !boulevardStop(p, r, t, sign, stations, person, covered, placement) &&
       !magueloneStop(p, f, sign, stations, person)
     ) {
-      for (let k = -5; k <= 5; k++) {
-        const u = k * 3.9
-        const h = elevation(...f.p(u)) + 0.34
-        f.box(u, h - 0.84, 3.16 * sign, 3.92, 0.84, 3.15, stone)
-        f.box(u, h, 1.79 * sign, 3.9, 0.041, 0.23, cream)
-      }
+      if (p.name === 'Antigone' || p.name === 'Léon Blum') antigoneQuay(f, sign)
+      else
+        for (let k = -5; k <= 5; k++) {
+          const u = k * 3.9
+          const h = elevation(...f.p(u)) + 0.34
+          f.box(u, h - 0.84, 3.16 * sign, 3.92, 0.84, 3.15, stone)
+          f.box(u, h, 1.79 * sign, 3.9, 0.041, 0.23, cream)
+        }
       for (let j of [-1, 1]) {
         const u = j * 7.34,
           h = elevation(...f.p(u))

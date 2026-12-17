@@ -1,3 +1,7 @@
+import { checkVauban } from './vauban.js'
+import { checkAntigone } from './antigone.js'
+import { checkPertuisanes } from './pertuisanes.js'
+import { checkBallon } from './ballon.js'
 import { checkSully } from './sully.js'
 import { checkBonneNouvelle } from './bonne-nouvelle.js'
 import { checkSarrail } from './sarrail.js'
@@ -143,6 +147,10 @@ checkSquares(mesh, start, groups)
 checkMonuments(mesh, start, groups)
 checkBabote(mesh, start, groups)
 checkMistral(mesh, start, groups)
+checkBallon(mesh, start, groups)
+checkVauban(mesh, start, groups)
+checkAntigone(mesh, start, groups, meta.transit)
+checkPertuisanes(mesh, start, groups)
 checkTravel()
 checkPassage(mesh, start, groups)
 checkCorum(mesh, start, groups)
@@ -161,6 +169,10 @@ const rows = read('Montpellier-controles.csv')
 assert.equal(rows.length, 4475)
 const kept = rows.filter((r) => !r[20])
 assert.equal(kept.length, meta.buildings.length)
+// Closing the Mercure courtyard at podium height leaves the median
+// almost unchanged, but pushes the 90th percentile past four metres.
+const mercure = kept.find(([id]) => id === 'B106870')
+assert.ok(+mercure[21] > 8000 && Math.abs(+mercure[23]) < 0.5 && +mercure[24] < 2.5, 'Mercure courtyard')
 checkFochRoofs(kept)
 checkVerdun(mesh, start, groups, kept)
 const mirouzeNorth = kept.find(([id]) => id === 'B143505')
@@ -258,8 +270,50 @@ for (const [id, minFaces, maxP90] of [
   ['B107472', 34000, 3.2],
   ['B106877', 10000, 0.65],
   ['B106835', 30000, 3.25],
-  ['B106858', 50000, 1.75],
-  ['B106856', 25000, 1.8],
+  ['B106858', 200000, 1.75],
+  ['B106841', 20000, 0.8],
+  ['B106843', 27000, 0.8],
+  ['B106836', 18000, 0.7],
+  ['B106839', 30000, 0.55],
+  ['B106840', 30000, 0.5],
+  ['B106842', 26000, 0.78],
+  ['B106897', 30000, 0.75],
+  ['B106898', 28000, 0.48],
+  ['B106903', 18000, 1.35],
+  ['B106838', 12000, 0.9],
+  ['B106860', 24000, 1.1],
+  ['B106864', 35000, 0.65],
+  ['B106871', 12000, 0.5],
+  ['B106873', 16000, 1.45],
+  ['B106874', 22000, 0.5],
+  ['B106875', 19000, 1.4],
+  ['B106887', 7000, 0.65],
+  // Glazing must sit behind the eaves. A second external canopy
+  // puts the two market roofs several metres outside the lidar profile.
+  ['B106890', 8000, 0.32],
+  ['B106900', 6400, 0.42],
+  ['B106856', 127000, 1.8],
+  // The Pullman pool and the palms above the entrance account for most
+  // of the large discrepancies. Check the median as for the other roofs.
+  ['B106844', 19000, 7.5],
+  ['B107135', 18500, 0.35],
+  ['B107139', 25000, 0.35],
+  ['B107025', 15500, 0.85],
+  ['B107030', 13000, 0.38],
+  // Du Guesclin, from the rounded corner to Rue Campan and Rue Baudin.
+  ['B140227', 21000, 0.49],
+  ['B140192', 7100, 0.5],
+  ['B140176', 7600, 0.39],
+  ['B140218', 6800, 0.45],
+  ['B140175', 7500, 0.63],
+  ['B140215', 7500, 0.57],
+  ['B140198', 8600, 0.39],
+  ['B140212', 1600, 0.8],
+  ['B140197', 9300, 0.36],
+  ['B140257', 11800, 0.49],
+  ['B107188', 2100, 0.34],
+  ['B107129', 9600, 1.37],
+  ['B106974', 12000, 0.2],
   ['B140306', 50000, 1.5],
   ['B137043', 28000, 0.55],
   ['B107473', 15000, 0.55],

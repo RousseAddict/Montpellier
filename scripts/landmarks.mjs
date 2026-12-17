@@ -1,3 +1,7 @@
+import { vaubanFootway } from './vauban-levels.mjs'
+import { southFootway } from './pertuisanes-levels.mjs'
+import { campanFootway } from './campan-levels.mjs'
+import { ballonFootway } from './ballon-levels.mjs'
 import { onFootway } from './bonne-nouvelle.mjs'
 import { parvisHeight } from './sanctuary.mjs'
 import { walkingSurface } from './terrace-levels.mjs'
@@ -331,6 +335,16 @@ import { onRamp } from './hugo.mjs'
 export function person(x, z, level, detailed = false) {
   if (onRamp(x, z)) return
   if (level === undefined) {
+    if (x > 227 && x < 400 && z > -165 && z < -102 && (x > 330 || z > -116 - 0.15 * (286 - x))) {
+      const foot = ballonFootway(x, z)
+      if (foot) [x, level, z] = foot
+    }
+    const ramp = vaubanFootway(x, z)
+    if (ramp) [x, level, z] = ramp
+    const south = southFootway(x, z)
+    if (south) [x, level, z] = south
+    const campan = campanFootway(x, z)
+    if (campan) [x, level, z] = campan
     const footway = onFootway(x, z)
     if (footway) [x, level, z] = footway
   }

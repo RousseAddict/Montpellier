@@ -48,37 +48,51 @@ if (existsSync('README.md'))
       .replaceAll('](scripts/', '](derivation/')
       .replaceAll('](Montpellier.html)', '](index.html)'),
   )
-for (let file of ['Montpellier-controles.csv', 'Montpellier-places.csv', 'Montpellier-Gaumont-Avant-Apres.jpg', 'Montpellier-Fabre-Avant-Apres.jpg', 'Montpellier-Sully-Avant-Apres.jpg'])
+for (let file of [
+  'Montpellier-controles.csv',
+  'Montpellier-places.csv',
+  'Montpellier-Gaumont-Avant-Apres.jpg',
+  'Montpellier-Fabre-Avant-Apres.jpg',
+  'Montpellier-Sully-Avant-Apres.jpg',
+  'Montpellier-Ballon-Avant-Apres.jpg',
+  'Montpellier-Polygone-Nord-Avant-Apres.jpg',
+  'Montpellier-Antigone-Avant-Apres.jpg',
+  'Montpellier-Polygone-Sud-Avant-Apres.jpg',
+  'Montpellier-Du-Guesclin-Avant-Apres.jpg',
+])
   if (existsSync(file)) cpSync(file, 'dist/' + file)
-if (existsSync('Montpellier-controles.html')) {
-  // The offline report embeds every plate. On the site only download the
-  // sheets needed by the current page of results.
-  mkdirSync('dist/controles', { recursive: true })
+// Keep the offline reports self-contained. On Pages the images are fetched
+// independently, including in older comparisons larger than 25 MiB.
+function publishReport(file, directory) {
+  mkdirSync('dist/' + directory, { recursive: true })
   let index = 0
-  const report = read('Montpellier-controles.html', 'utf8')
+  const report = read(file, 'utf8')
     .replaceAll('Montpellier.html#', 'index.html#')
     .replace(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g, (_, data) => {
-      const path = 'controles/' + index++ + '.webp'
+      const path = directory + '/' + index++ + '.webp'
       write('dist/' + path, Buffer.from(data, 'base64'))
       return path
     })
-  write('dist/Montpellier-controles.html', report)
+  write('dist/' + file, report)
 }
+if (existsSync('Montpellier-controles.html')) publishReport('Montpellier-controles.html', 'controles')
 if (existsSync('Montpellier-Places.html'))
   write(
     'dist/Montpellier-Places.html',
     read('Montpellier-Places.html', 'utf8').replaceAll('Montpellier.html#', 'index.html#'),
   )
-for (const suffix of ['-v16', '-v17', '-v18', '-v19', '-v20', '-v21', '-v22', '-v23', '']) {
-  const file = 'Montpellier-comparaison' + suffix + '.html'
-  if (existsSync(file))
-    write('dist/' + file, read(file, 'utf8').replaceAll('Montpellier.html#', 'index.html#'))
+for (const file of readdirSync('.')) {
+  const match = /^Montpellier-comparaison(?:-v(\d+))?\.html$/.exec(file)
+  if (match) publishReport(file, 'comparaisons/' + (match[1] || 'actuelle'))
 }
 cpSync('scripts', 'dist/derivation', { recursive: true })
 mkdirSync('dist/tests', { recursive: true })
 for (const file of [
   'squares.js',
   'mistral.js',
+  'ballon.js',
+  'vauban.js',
+  'pertuisanes.js',
   'corum.js',
   'passage.js',
   'navigation.js',
@@ -138,6 +152,44 @@ if (!process.argv.includes('--quick')) {
 }
 // Small entry points for sharing a view locally, without copying the scene.
 for (const [name, id, title] of [
+  ['Du-Guesclin', 'du-guesclin', 'La station Du Guesclin et Kaelis Comédie'],
+  ['Pointe-Boussairolles', 'pointe-boussairolles', 'Le carrefour de Boussairolles et la pointe de la rue Du Guesclin'],
+  ['Facades-Du-Guesclin', 'facades-du-guesclin', 'Les balcons et les portails de la rue Du Guesclin'],
+  ['Campan', 'campan', 'Les jardins et la petite maison à l’angle de la rue Campan'],
+  ['Pont-Juvenal', 'pont-juvenal', 'Le passage sous le viaduc de l’avenue du Pont Juvénal'],
+  ['Cite-Benoit-Sud', 'cite-benoit-sud', 'Les maisons de la rue Cité-Benoît face au quai'],
+  ['Quai-Du-Guesclin', 'quai-du-guesclin', 'Le quai de la station Du Guesclin'],
+  ['Polygone-Sud', 'polygone-sud', 'Le Polygone côté tour'],
+  ['Tour-Polygone', 'tour-polygone', 'La tour du Polygone et la Banque Populaire'],
+  ['Pullman', 'pullman', 'La façade vitrée du Pullman et sa terrasse'],
+  ['Pertuisanes', 'pertuisanes', 'La rue des Pertuisanes et le parking du Polygone'],
+  ['Cite-Benoit', 'cite-benoit', 'Les maisons de la rue Cité-Benoît'],
+  ['Viaduc-Polygone', 'viaduc-polygone', 'Les voies sous le viaduc du Polygone'],
+  ['Antigone-Ouest', 'antigone-ouest', 'Du Polygone au Millénaire'],
+  ['Paul-Bec', 'paul-bec', 'La place Paul-Bec et les Échelles de la Ville'],
+  ['Nombre-Corniches', 'nombre-corniches', 'Les corniches du Nombre d’Or'],
+  ['Nombre-Fontaine', 'nombre-fontaine', 'Les jets et les terrasses du Nombre d’Or'],
+  ['Millenaire-Passage', 'millenaire-passage', 'Du Millénaire au Nombre d’Or'],
+  ['Quai-Antigone', 'quai-antigone', 'La station Antigone et le parvis des Échelles'],
+  ['Boulevard-Antigone', 'boulevard-antigone', 'Le boulevard d’Antigone et sa contre-allée'],
+  ['Antigone-Bureaux', 'antigone-bureaux', 'Les bureaux entre le boulevard et Montmorency'],
+  ['Halles-Antigone', 'halles-antigone', 'Les halles du côté de Léon-Blum'],
+  ['Quai-Blum', 'quai-blum', 'Le tram à Léon-Blum'],
+  ['Polygone-Nord', 'polygone-nord', 'Le côté nord du Polygone'],
+  ['Place-Vauban', 'place-vauban', 'La place Vauban et le jardin en contrebas'],
+  ['Valencay', 'valencay', 'La façade de l’hôtel et la rue de Valençay'],
+  ['Aguesseau', 'aguesseau', 'La place d’Aguesseau et les coupoles'],
+  ['Francis-Ponge', 'francis-ponge', 'La tour de l’ancienne mairie, place Francis-Ponge'],
+  ['Spirale', 'spirale', 'Le Mercure et la rue de la Spirale'],
+  ['Mercure-Cour', 'mercure-cour', 'La cour intérieure du Mercure'],
+  ['Vauban-Rue', 'vauban-rue', 'La traversée de Vauban depuis le boulevard'],
+  ['Montmorency', 'montmorency', 'Le giratoire de Montmorency et la descente de Valençay'],
+  ['Jeu-de-Ballon', 'jeu-de-ballon', 'La rue du Jeu de Ballon derrière Sauramps'],
+  ['Ballon-Cour', 'ballon-cour', 'La cour et les façades arrière de Mistral'],
+  ['Ballon-Pont', 'ballon-pont', 'Le pont au droit des Galeries'],
+  ['Ballon-Chaussee', 'ballon-chaussee', 'La montée de la rue du Jeu de Ballon'],
+  ['Quai-Palladium', 'quai-palladium', 'Le passage sous la terrasse de Sauramps'],
+  ['Ballon-Voies', 'ballon-voies', 'La façade sur les voies ferrées'],
   ['Maison-Mandela', 'maison-mandela', 'La Maison Nelson-Mandela'],
   ['Sully', 'sully', 'Le jardin de l’hôtel de Sully'],
   ['Sully-Passerelle', 'boulet', 'De l’allée Paul-Boulet au jardin'],

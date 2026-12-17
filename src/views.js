@@ -43,7 +43,12 @@ export const views = [
   ['anne', 'Carré Sainte-Anne', [-390, -209, 75, 143, -22, 20, 2], 'Église Sainte-Anne'],
   ['roch', 'Église Saint-Roch', [-268.6, -30.4, 48.76, 47.78, -11.954, 18.221, 0], 'Place Saint-Roch'],
   ['jaures', 'Place Jean Jaurès', [-106, -194, 46, 116, 46, 54, 1], 'Rue de la Loge'],
-  ['polygone', 'Le Polygone', [399, -43, 37, 320, 24, 31, 0], 'Le Triangle'],
+  [
+    'polygone',
+    'Le Polygone',
+    [399, -43, 37, 320, 24, 31, 0],
+    'Le Triangle • Galeries Lafayette • Place Vauban • Place d’Aguesseau • Francis Ponge • Rue de la Spirale',
+  ],
   ['verriere', 'Verrière du Polygone', [436, -29, 47, 145, 53, 32, 0], 'Centre commercial • Toit de verre'],
   ['entree', 'Polygone · Comédie', [362, -48.25, 43.38, 39.6, -103, 4, 2], 'Entrée principale • Shopping'],
   ['tram-blum', 'Tramway · Léon Blum', [887, -80, 21.6, 45, 86, 12, 0], 'Antigone • Ligne 1'],
@@ -880,7 +885,7 @@ export const views = [
     'mistral',
     'L’avenue Frédéric-Mistral',
     [245.46, -168.138, 34, 169, -60.206, 39, 1],
-    'Office de tourisme • Esplanade • Sauramps',
+    'Office de tourisme • Esplanade • Sauramps • Rue du Jeu de Ballon • Quai du Palladium',
   ],
   [
     'mistral-rampe',

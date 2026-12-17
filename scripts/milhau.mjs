@@ -169,7 +169,10 @@ function entrance() {
   courtSteps()
   const lower = [...terrace, [-132.1, -16], [-131.7, -31.65], [-145, -34], [-152, -35.1], [-160, -36.5]]
   floor(lower, court)
-  wall(lower.slice(4), 26.1, court, false)
+  // The quay continues through this wall, below the lower Sauramps terrace.
+  wall(lower.slice(4, 7), 26.1, court, false)
+  wall(lower.slice(6, 9), 31.83, court, false)
+  wall(lower.slice(8), 26.1, court, false)
   // Leave a clear span over the two tracks, with a continuous edge beam.
   for (let i = 1; i < parapet.length; i++) {
     const a = parapet[i - 1],

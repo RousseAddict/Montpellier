@@ -1,4 +1,7 @@
 import { boulevardMaterials } from './boulevard-materials.js'
+import { antigonePaving } from './antigone.js'
+import { lowerStreet, pertuisanesPaving } from './pertuisanes.js'
+import { guesclinPaving, guesclinWalls } from './du-guesclin.js'
 import { modelParts } from './model-parts.js'
 import { westFunctions, westPaving } from './west-paving.js'
 import { midiMaterials } from './midi-materials.js'
@@ -536,6 +539,7 @@ void main(){
         float edge=triangle?min(m.x+127.,min(16.-m.y,m.y-triTop)):max(max(52.3-inner,39.-dth),max(34.-lib,max(garden?18.8-abs(e.y):-1.,9.8-abs(e.y))));
         c=mix(c,paving,smoothstep(.0,3.5,edge));
       }
+      ${antigonePaving}
       // Keep the last courses intact where all three paving patterns meet.
       bool squareEnd=r.x>85.&&r.x<155.74&&r.y> -22.82&&r.y<11.38;
       if(width>0.&&abs(r.y)<54.){
@@ -622,6 +626,8 @@ void main(){
       }
       ${joffreGround}
       ${civicGround}
+      ${pertuisanesPaving}
+      ${guesclinPaving}
       if(k==2.&&length(court)<22.){
         vec2 a=court*1.3;
         c=vec3(.72,.675,.597)+.083*(hash(floor(a))-.5)-.092*smoothstep(.453,.49,max(abs(fract(a.x)-.5),abs(fract(a.y)-.5)));
@@ -671,7 +677,12 @@ void main(){
    }
    lightAdd+=c*(.064+.21*night);
  }
- else if(k==23.){c=texture2D(marks,coord*vec2(.5,1./3.)+vec2(0.,2./3.)).rgb;}
+ else if(k==23.){
+   vec2 mark=coord;
+   // Both faces of the Du Guesclin shelter sign are visible from the new gallery.
+   if(world.x>311.&&world.x<351.&&world.z>86.&&world.z<158.&&mark.x>.5&&dFdx(mark.x)<0.)mark.x=1.5-mark.x;
+   c=texture2D(marks,mark*vec2(.5,1./3.)+vec2(0.,2./3.)).rgb;
+ }
  ${civic}
  else if(k==50.){
    float u=dot(world.xz,vec2(-.694,.72));
@@ -699,10 +710,12 @@ void main(){
  }
  ${wetStone}
  ${rempartStone}
+ ${guesclinWalls}
  else if(k==25.){
   vec2 p=vec2(world.x+world.z,world.y);
   if(abs(n.y)<.6)p.x=abs(n.x)>.65?world.z:world.x;
-  if(world.x>147.&&world.x<540.&&world.z< -116.){
+  if((world.x>147.&&world.x<540.&&world.z< -116.)||(world.x>383.&&world.x<583.&&world.z< -56.&&world.z> -234.)||
+     (world.x>545.&&world.x<929.&&world.z> -245.&&world.z<112.)){
      bool granite=world.z< -442.&&world.x<300.;
      float h=granite?1.12:.413;
      float row=floor((world.y-40.25)/h);
@@ -1400,7 +1413,8 @@ export async function renderer(canvas, onLoad, stations, onInspect, invalidate) 
     for (let i = 0; i < p.count; i++) {
       const u = x + p.getX(i),
         v = z + p.getZ(i)
-      p.setY(i, sarrailSubgrade(u, v, fabreSubgrade(u, v, courtSubgrade(u, v, ground(u, v)))))
+      const grade = lowerStreet(u, v, ground(u, v))
+      p.setY(i, sarrailSubgrade(u, v, fabreSubgrade(u, v, courtSubgrade(u, v, grade))))
     }
     geo.setAttribute('ink', new T.Int16BufferAttribute(new Int16Array(p.count * 2).fill(514), 2))
     const garden = x - w / 2 < -440 && x + w / 2 > -760 && z - h / 2 < -445 && z + h / 2 > -845

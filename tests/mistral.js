@@ -51,6 +51,9 @@ export function checkMistral(mesh, start, groups) {
       const [u, v] = avenue(x + mesh.readInt16LE(i) / 100, z + mesh.readInt16LE(i + 4) / 100)
       if (u < 12.34 || u > 94.01) continue
       const d = limit(u) - v
+      // The Jeu de Ballon terrace behind the block uses the same asphalt.
+      // Only the ramp between the two pavements belongs to this section.
+      if (d < -1 || d > width + 1) continue
       const index = color === 0x57808a ? (d < 2 ? 0 : 1) : d < 6 ? 2 : 3
       const j = Math.round(((u - 12.35) * 54) / 81.65)
       assert.ok(Math.abs(u - (12.35 + (81.65 * j) / 54)) < 0.009)

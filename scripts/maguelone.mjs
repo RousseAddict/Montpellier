@@ -1065,7 +1065,12 @@ function decks() {
         at(a, s, 0.018, 0.64),
         0x8c8d8a,
       )
-      if (active && !(s === -1 && x < 350 && z < 68) && !(z > 141 && z < 147)) parapet(at(a, s), at(i, s))
+      // The west pavement continues onto the gallery beside Du Guesclin.
+      // Keep the guardrail on the open edge along the stairwell.
+      const u = (x - 309.9) * .36142 - (z - 85.9) * .9324
+      const gallery = s === -1 && u > -105 && u < 52 && (u < -71.8 || u > -49.662)
+      if (active && !gallery && !(s === -1 && x < 350 && z < 68) && !(z > 141 && z < 147))
+        parapet(at(a, s), at(i, s))
     }
     const [px, , pz] = at(last, 0)
     if (active && hyp(x - px, z - pz) > 16.6 && !(z > 183 && z < 210)) {

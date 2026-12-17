@@ -1,4 +1,6 @@
 import { plazaLevel } from '../src/sarrail-ground.js'
+import { southLevel } from './pertuisanes-levels.mjs'
+import { campanLevel } from './campan-levels.mjs'
 import { verdunLevel } from './verdun-levels.mjs'
 import { poitevineLevel } from './poitevine-level.mjs'
 import { gardenLevel } from './garden-layout.mjs'
@@ -129,6 +131,8 @@ for (const [xmin, xmax, zmin, zmax, adjust] of [
   [-550, -438, -234, -150, poitevineLevel],
   [-724, -476, -750, -504, gardenLevel],
   [-778, -678, -502, -408, pitotLevel],
+  [336, 592, 4, 160, southLevel],
+  [160, 372, -32, 232, campanLevel],
 ])
   for (let x = xmin; x <= xmax; x += 2)
     for (let z = zmin; z <= zmax; z += 2) {

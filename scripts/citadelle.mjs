@@ -47,7 +47,7 @@ function parapet(q, a, b, s, i) {
 }
 function rails() {
   const q = alignment(trackU, trackY)
-  sweep(-226, 178, 162, (a, b, i) => {
+  function segment(a, b, i) {
     ribbon(q, a, b, [
       [-6, -0.14],
       [-4.24, 0.015, 0x887c69, 36],
@@ -70,10 +70,10 @@ function rails() {
         const v = a + j * 0.625 + 0.21
         f.box(trackU(v) + x, trackY(v) + 0.006, v, 2.51, 0.083, 0.24, j % 2 ? 0x9c9285 : 0xa8a092)
       }
-      const wire = (v, t, h) => q(v, x + t, h)
+      const wire = (v, t, h) => q(v, x + t, h - Math.min(0.64, Math.max(0, (v - 224) * 0.08)))
       for (let h of [5.31, 5.97]) beam(wire(a, 0, h), wire(b, 0, h), 0.022, metal, 3)
       if (i % 2 === 0) beam(wire(a, 0, 5.31), wire(a, 0, 5.97), 0.015, metal, 3)
-      if (i % 11 === 2) {
+      if (i % 11 === 2 && a < 231) {
         const m = s * 2.93
         for (let dx of [-0.17, 0.17]) beam(wire(a, m + dx, -0.16), wire(a, m + dx, 7.5), 0.063, zinc)
         for (let j = 0; j < 13; j++)
@@ -101,7 +101,9 @@ function rails() {
     quad(q(a, 5.34, -0.41), q(b, 5.34, -0.41), top(b, 6.42, 0), top(a, 6.42, 0), 0x9e927b, 25)
     quad(top(a, 6.42, 0), top(b, 6.42, 0), top(b, 11, -0.23), top(a, 11, -0.23), 0x707747, 36)
     beam(top(a, 6.41, -0.12), top(b, 6.41, -0.12), 0.142, stone)
-  })
+  }
+  sweep(-226, 178, 162, segment)
+  sweep(178, 246, 28, (a, b, i) => segment(a, b, i + 162))
 }
 function traffic() {
   const q = alignment(streetU, streetY)

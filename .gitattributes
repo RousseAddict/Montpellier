@@ -1,0 +1,3 @@
+# The standalone reports contain long lines of base64-encoded photographs.
+/Montpellier-*.html -diff
+/Montpellier-*.csv whitespace=cr-at-eol

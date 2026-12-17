@@ -1,3 +1,15 @@
+import { vaubanFurniture, vaubanStreets, vaubanTrees, vaubanTree } from './vauban.mjs'
+import { pongeBuilding } from './ponge.mjs'
+import { isBofill, millenaireRoof } from './bofill.mjs'
+import { antigoneBuilding } from './antigone-blocks.mjs'
+import { polygoneSud } from './polygone-sud.mjs'
+import { pertuisanes, southTrees } from './pertuisanes.mjs'
+import { duGuesclinBlocks } from './du-guesclin.mjs'
+import { kaelis } from './kaelis.mjs'
+import { campanStreets, campanTrees } from './campan.mjs'
+import { antigoneStreets, squareTrees, treeSize } from './antigone.mjs'
+import { ballonBuilding, ballonFronts } from './ballon-buildings.mjs'
+import { ballonTrees, ballonStreets } from './ballon.mjs'
 import { boulevardFronts } from './republique.mjs'
 import { westernFronts, westernGardens, westernTrees } from './ledru-rollin.mjs'
 import { gardenBuilding } from './garden-buildings.mjs'
@@ -311,9 +323,15 @@ function face(id, rings, style, paint) {
   relief++
   tier(0)
 }
+const guesclinBuilding = duGuesclinBlocks(buildings)
 for (let [id, faces, row] of buildings) {
   buildingPalette(id)
   record(id)
+  if (ballonBuilding(id, faces)) continue
+  faces = ballonFronts(id, faces)
+  if (antigoneBuilding(id, faces) || pongeBuilding(id, faces)) continue
+  if (polygoneSud(id, faces)) continue
+  if (guesclinBuilding(id, faces)) continue
   if (sullyBuilding(id, faces)) continue
   if (fabreBuilding(id, faces)) continue
   if (gardenBuilding(id, faces)) continue
@@ -392,6 +410,7 @@ for (let [id, faces, row] of buildings) {
   faces = westernFronts(id, boulevardFronts(id, faces))
   faces = pitotFronts(id, faces)
   const done = id === 'B102810' || id === 'B102558' || id === 'B106856' ? new Set() : wallRuns(id, faces)
+  millenaireRoof(id)
   for (let faceData of faces) {
     if (done.has(faceData) || faceData[0] === 'modelled') continue
     let [type, rings] = faceData
@@ -433,7 +452,10 @@ for (let [id, faces, row] of buildings) {
       const slate =
         (id === 'B140306' || id === 'B140050' || ['B140277', 'B140293', 'B140298'].includes(id)) &&
         Math.max(...rings[0].map((q) => q[1])) > 52
-      if (!covering(id, rings)) polygon(rings, ([x, y, z]) => [x, z], slate ? 0x555c63 : white, slate ? 0 : 1)
+      if (isBofill(Number(id.slice(1)) - 106000)) {
+        const y = rings[0][0][1]
+        polygon(rings, ([x, , z]) => [x, z], y > 41.36 ? 0xc9c0b0 : y > 40.5 ? 0xe0d5bd : 0xb8a997, 86)
+      } else if (!covering(id, rings)) polygon(rings, ([x, y, z]) => [x, z], slate ? 0x555c63 : white, slate ? 0 : 1)
       roofs++
     }
   }
@@ -454,10 +476,16 @@ fs.writeFileSync(
   '.cache/levels.json',
   JSON.stringify(Object.fromEntries(buildings.map(([id, , r]) => [id, r.surveyLevels || 0]))),
 )
+vaubanStreets()
 let visibleTrees = await plantGarden()
 villaPlots(trees)
 for (let [x, z, h, name] of [
   ...trees,
+  ...ballonTrees,
+  ...vaubanTrees,
+  ...squareTrees(trees),
+  ...southTrees,
+  ...campanTrees,
   ...moliereTrees,
   ...courtyardTrees,
   ...westernTrees,
@@ -478,9 +506,10 @@ for (let [x, z, h, name] of [
     t = Math.floor(variation() * 4),
     width = h * (0.69 + 0.26 * variation())
   if (x > 555 && x < 1080 && z > -87 && z < 106) {
-    const mill = x > 755 && x < 922
-    h = Math.min(h, (mill ? 8.7 : 6.75) + 1.51 * sin(x * 48.2 + z * 0.118))
-    width = Math.min(width, h * (mill ? 0.89 : 0.72))
+    ;[h, width] = treeSize(x, z, h, width)
+  }
+  if (x > 629 && x < 885 && Math.abs(z + 110.4 - (x - 692.7) * .084) < 7.4) {
+    width = Math.min(width, 7.15 + 0.67 * sin(x))
   }
   // Keep the plane trees on the promenade clear of the gallery's parapet.
   if (hyp(x - 83.3, z + 399.9) < .18) width = Math.min(width, 8.85)
@@ -527,6 +556,9 @@ for (let [x, z, h, name] of [
   if (x > 82 && x < 160 && z < -518 && z > -584) {
     ;[y, h, width] = sullyTree(x, z, y, h, width)
   }
+  y = vaubanTree(x, z, y)
+  if (x > 352 && x < 362 && z < -91 && z > -104) y = 32.97
+  if (x > 279 && x < 290 && z < -117 && z > -136) y = 28.76
   if (onFoch || onSquare) {
     const lift = onFoch ? 1.938 : 1.61
     tier(1)
@@ -680,6 +712,12 @@ pitotSquare(person)
 fabreSquare(person)
 sarrailStreet(person)
 sullyGarden()
+ballonStreets(person)
+vaubanFurniture(person)
+antigoneStreets(person)
+pertuisanes(person)
+campanStreets(person)
+kaelis(person)
 pack()
 
 fs.writeFileSync('.cache/frontages.json', JSON.stringify(frontages.map((m) => [...m])))
